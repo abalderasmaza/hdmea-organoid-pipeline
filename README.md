@@ -7,16 +7,21 @@ From raw MaxWell HD-MEA recordings to network analysis: spike sorting, firing, n
 
 Organoid L1 (Sharf et al., 2022) recorded on a MaxOne HD-MEA (1,020 electrodes, 20 kHz, 3 min) at 5, 6, 7 and 8 months, spike sorted with SpyKING CIRCUS 2 on a laptop CPU.
 
-![Population rate](figures/population_rate.png)
-
 - **Network bursts emerge with maturation.** At 5 months activity is irregular with no clear network events. From 6 months on, synchronised bursts appear every few seconds and become more frequent (≈8 → 14 per min from 6 to 8 months).
 - **Population activity increases** by about 50% from 5 to 8 months (1,810 → 2,712 spikes/s).
 - **Firing is bursty at all ages:** the median CV of inter-spike intervals is 1.4–2.0, above the Poisson value of 1.
 - **Pairwise synchrony increases with maturation** (median STTC 0.01, 0.03, 0.16 and 0.08 at 5–8 months; ±50 ms, all unit pairs), peaking at 7 months, when bursts are sharpest relative to baseline.
 
-![Development summary](figures/development_summary.png)
-
-![STTC](figures/sttc.png)
+<table>
+  <tr>
+    <td><img src="figures/population_rate.png" width="380"><br><sub>Population rate, 5–8 months</sub></td>
+    <td><img src="figures/development_summary.png" width="380"><br><sub>Units, rates, CV, bursts</sub></td>
+  </tr>
+  <tr>
+    <td><img src="figures/sttc.png" width="380"><br><sub>Pairwise synchrony (STTC)</sub></td>
+    <td></td>
+  </tr>
+</table>
 
 **Sorting quality.** Few units pass strict single-unit criteria (SNR ≥ 5, < 1% ISIs under 1.5 ms), since organoid spikes are small (median SNR ~2–3). Network-level measures therefore use all units (single + multi-unit activity). Unit counts and per-unit rates at 5 months are likely affected by merged units.
 
