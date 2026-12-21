@@ -27,6 +27,7 @@ Organoid L1 (Sharf et al., 2022) recorded on a MaxOne HD-MEA (1,020 electrodes, 
 | `01_load_and_inspect_maxwell.ipynb` | Load a MaxOne file, convert ADC counts to µV, band-pass filter (300–6000 Hz), threshold detection (−5σ) |
 | `02_spike_sorting.ipynb` | Sort with SpyKING CIRCUS 2, remove duplicate spikes, label units single vs MUA |
 | `03_organoid_development.ipynb` | Sort the 4 development recordings, quality check, firing rates, CV, population rate, network bursts and STTC |
+| `04_stimulation_artifacts.ipynb` | Simulated stimulation artifact on a MaxOne recording and the resulting blind window for spike detection (in progress) |
 | `src/spike_metrics.py` | Reusable functions: CV, population rate, network bursts, STTC |
 
 Notes: MaxWell files need the HDF5 decompression plugin (`HDF5_PLUGIN_PATH`). The organoid files contain 1,028 data rows for 1,020 electrodes, so channels are selected explicitly before sorting.
