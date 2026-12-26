@@ -35,6 +35,8 @@ Toy biphasic artifacts (A0 = 2000 µV, τ = 2 ms, 10 Hz, 596 pulses) added to th
 
 <img src="figures/stim_artifacts_fig1.png" width="760"><br><sub>A: detections per electrode with and without artifacts. B: PSTH of channel 881</sub>
 
+- **Blanking in the realistic order removes every fake spike, at a price.** Filtering spreads the artifact to 14.45 ms (offline, forward + backward), so blanking loses 16.8% of real spikes on channel 881, exactly the share of time blanked.
+
 ## Pipeline
 
 | Notebook | Content |
@@ -42,9 +44,9 @@ Toy biphasic artifacts (A0 = 2000 µV, τ = 2 ms, 10 Hz, 596 pulses) added to th
 | `01_load_and_inspect_maxwell.ipynb` | Load a MaxOne file, convert ADC counts to µV, band-pass filter (300–6000 Hz), threshold detection (−5σ) |
 | `02_spike_sorting.ipynb` | Sort with SpyKING CIRCUS 2, remove duplicate spikes, label units single vs MUA |
 | `03_organoid_development.ipynb` | Sort the 4 development recordings, quality check, firing rates, CV, population rate, network bursts and STTC |
-| `04_stimulation_artifacts.ipynb` | Simulated biphasic stimulation artifact and 10 Hz pulse train on a MaxOne recording: blind window for spike detection, formula vs sampled (8.75 vs 8.80 ms, 8.8% of time at 10 Hz), per electrode across all 25 channels (6.4–8.8 ms, set by distance to the source and each electrode's noise), regression-checked against `src/stim_artifacts.py`, spike detection with artifacts: one fake spike per pulse on every electrode, real spikes lost only inside the blind window, time-locked fakes in the PSTH (Figure 1) (in progress)
+| `04_stimulation_artifacts.ipynb` | Simulated biphasic stimulation artifact and 10 Hz pulse train on a MaxOne recording: blind window for spike detection, formula vs sampled (8.75 vs 8.80 ms, 8.8% of time at 10 Hz), per electrode across all 25 channels (6.4–8.8 ms, set by distance to the source and each electrode's noise), regression-checked against `src/stim_artifacts.py`, spike detection with artifacts (one fake spike per pulse on every electrode, time-locked fakes in the PSTH, Figure 1), blanking in the realistic order (artifact filtered with the signal, window measured where it exceeds the noise: 14.45 ms offline, 10.55 ms forward-only) (in progress)
 | `src/spike_metrics.py` | Reusable functions: CV, population rate, network bursts, STTC |
-| `src/stim_artifacts.py` | Simulated stimulation artifacts: biphasic template, blind window, spatial decay, pulse train |
+| `src/stim_artifacts.py` | Simulated stimulation artifacts: biphasic template, blind window, spatial decay, pulse train, filtered-artifact window, blanking
 
 Notes: MaxWell files need the HDF5 decompression plugin (`HDF5_PLUGIN_PATH`). The organoid files contain 1,028 data rows for 1,020 electrodes, so channels are selected explicitly before sorting.
 
