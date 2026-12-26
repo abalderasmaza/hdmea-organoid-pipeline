@@ -15,10 +15,10 @@ def artifact_template(fs, A0, tau, phase, length=0.012):
     """
     n = int(round(length * fs))
     t = np.arange(n) / fs
-    n_ph = int(round(phase * fs))                  # samples per phase
-    tmpl = A0 * np.exp(-(t - 2 * phase) / tau)     # recovery tail, starting after both phases
-    tmpl[:n_ph] = A0                               # first phase
-    tmpl[n_ph:2 * n_ph] = -A0                      # opposite phase: net injected charge ~0
+    n_ph = int(round(phase * fs)) # samples per phase
+    tmpl = A0 * np.exp(-(t - 2 * phase) / tau) # recovery tail, starting after both phases
+    tmpl[:n_ph] = A0 # first phase
+    tmpl[n_ph:2 * n_ph] = -A0 # opposite phase: net injected charge ~0
     return tmpl
 
 
@@ -38,12 +38,12 @@ def scale_by_distance(A0, d, lam):
 
 def add_pulse_train(v, fs, tmpl, pulse_times):
     """Copy of trace v (µV) with the template added after each pulse time (s)."""
-    out = v.copy()                                 # leave the original recording untouched
-    tmpl = np.asarray(tmpl, dtype=out.dtype)       # round the template to the trace's type once, so sums match adding a pre-built train
+    out = v.copy() # leave the original recording untouched
+    tmpl = np.asarray(tmpl, dtype=out.dtype) # round the template to the trace's type once, so sums match adding a pre-built train
     for i in np.round(np.asarray(pulse_times) * fs).astype(int):
         if i + len(tmpl) > len(out):
             raise ValueError("a pulse is too close to the end of the trace for the whole template to fit")
-        out[i:i + len(tmpl)] += tmpl               # identical shape each pulse: artifact is stimulus-locked
+        out[i:i + len(tmpl)] += tmpl # identical shape each pulse: artifact is stimulus-locked
     return out
 
 def artifact_window(art_f, fs, onset, level):
