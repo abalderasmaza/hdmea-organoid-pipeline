@@ -45,3 +45,22 @@ def add_pulse_train(v, fs, tmpl, pulse_times):
             raise ValueError("a pulse is too close to the end of the trace for the whole template to fit")
         out[i:i + len(tmpl)] += tmpl               # identical shape each pulse: artifact is stimulus-locked
     return out
+
+def artifact_window(art_f, fs, onset, level):
+    """Span (s) around the pulse where a filtered artifact is bigger than level (µV).
+    art_f: one artifact filtered on its own, pulse at sample onset.
+    level: the noise σ, so the rest of the artifact can no longer push noise over the threshold.
+    Returns (start, end) relative to the pulse. start is negative when the filter spreads the artifact before the pulse.
+    """
+    above = np.flatnonzero(np.abs(art_f) > level)
+    return (above[0] - onset) / fs, (above[-1] - onset) / fs
+
+def blank_after_pulses(x, fs, pulse_times, start, end):
+    """Copy of trace x (µV) with the span [start, end] (s, relative to each pulse time) set to 0.
+    Apply to the filtered trace: blanking before filtering makes the filter ring on the blanked edges.
+    """
+    out = x.copy() # leave the input trace untouched
+    i0, i1 = int(round(start * fs)), int(round(end * fs))
+    for i in np.round(np.asarray(pulse_times) * fs).astype(int):
+        out[max(i + i0, 0):i + i1 + 1] = 0 # max(.., 0): a negative start would wrap to the end of the array
+    return out
