@@ -25,6 +25,16 @@ Organoid L1 (Sharf et al., 2022) recorded on a MaxOne HD-MEA (1,020 electrodes, 
 
 **Sorting quality.** Few units pass strict single-unit criteria (SNR ≥ 5, < 1% ISIs under 1.5 ms), since organoid spikes are small (median SNR ~2–3). Network-level measures therefore use all units (single + multi-unit activity). Unit counts and per-unit rates at 5 months are likely affected by merged units.
 
+### Recording during stimulation (simulated artifacts)
+
+Toy biphasic artifacts (A0 = 2000 µV, τ = 2 ms, 10 Hz, 596 pulses) added to the MaxOne test recording, so the ground truth is known.
+
+- **Every electrode gains one fake spike per pulse**, even 49 µm from the source. On quiet electrodes almost all detections are artifacts.
+- **Real spikes are lost only inside the blind window:** 35 of 291 on channel 881 (12%), against 11% expected by chance.
+- **Fake spikes are time-locked to the pulse**, so in a PSTH (peri-stimulus time histogram) they look like a precise evoked response.
+
+<img src="figures/stim_artifacts_fig1.png" width="760"><br><sub>A: detections per electrode with and without artifacts. B: PSTH of channel 881</sub>
+
 ## Pipeline
 
 | Notebook | Content |
@@ -32,7 +42,7 @@ Organoid L1 (Sharf et al., 2022) recorded on a MaxOne HD-MEA (1,020 electrodes, 
 | `01_load_and_inspect_maxwell.ipynb` | Load a MaxOne file, convert ADC counts to µV, band-pass filter (300–6000 Hz), threshold detection (−5σ) |
 | `02_spike_sorting.ipynb` | Sort with SpyKING CIRCUS 2, remove duplicate spikes, label units single vs MUA |
 | `03_organoid_development.ipynb` | Sort the 4 development recordings, quality check, firing rates, CV, population rate, network bursts and STTC |
-| `04_stimulation_artifacts.ipynb` | Simulated biphasic stimulation artifact and 10 Hz pulse train on a MaxOne recording: blind window for spike detection, formula vs sampled (8.75 vs 8.80 ms, 8.8% of time at 10 Hz), per electrode across all 25 channels (6.4–8.8 ms, set by distance to the source and each electrode's noise), regression-checked against `src/stim_artifacts.py` (in progress) |
+| `04_stimulation_artifacts.ipynb` | Simulated biphasic stimulation artifact and 10 Hz pulse train on a MaxOne recording: blind window for spike detection, formula vs sampled (8.75 vs 8.80 ms, 8.8% of time at 10 Hz), per electrode across all 25 channels (6.4–8.8 ms, set by distance to the source and each electrode's noise), regression-checked against `src/stim_artifacts.py`, spike detection with artifacts: one fake spike per pulse on every electrode, real spikes lost only inside the blind window, time-locked fakes in the PSTH (Figure 1) (in progress)
 | `src/spike_metrics.py` | Reusable functions: CV, population rate, network bursts, STTC |
 | `src/stim_artifacts.py` | Simulated stimulation artifacts: biphasic template, blind window, spatial decay, pulse train |
 
@@ -68,5 +78,9 @@ Test file download:
 - Sharf T, van der Molen T, et al. (2022). Functional neuronal circuitry and oscillatory dynamics in human brain organoids. *Nature Communications* 13:4403. doi:10.1038/s41467-022-32115-4
 - Data: Dryad, doi:10.25349/D9031Z (released under CC0)
 - Test file: NeuralEnsemble `ephy_testing_data` (GIN)
+- Müller J, et al. (2015). High-resolution CMOS MEA platform to study neurons at subcellular, cellular, and network levels. *Lab on a Chip* 15:2767–2780 (MaxOne HD-MEA)
 - Buccino AP, et al. (2020). SpikeInterface, a unified framework for spike sorting. *eLife* 9:e61834
+- Quiroga RQ, Nadasdy Z, Ben-Shaul Y (2004). Unsupervised spike detection and sorting with wavelets and superparamagnetic clustering. *Neural Computation* 16:1661–1687 (noise estimate for threshold detection)
+- Yger P, et al. (2018). A spike sorting toolbox for up to thousands of electrodes validated with ground truth recordings in vitro and in vivo. *eLife* 7:e34518 (SpyKING CIRCUS)
 - Cutts CS, Eglen SJ (2014). Detecting pairwise correlations in spike trains: an objective comparison of methods and application to the study of retinal waves. *J Neurosci* 34:14288–14303 (STTC)
+- Merrill DR, Bikson M, Jefferys JGR (2005). Electrical stimulation of excitable tissue: design of efficacious and safe protocols. *J Neurosci Methods* 141:171–198 (biphasic, charge-balanced pulses)
