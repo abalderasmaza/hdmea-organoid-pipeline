@@ -64,3 +64,21 @@ def blank_after_pulses(x, fs, pulse_times, start, end):
     for i in np.round(np.asarray(pulse_times) * fs).astype(int):
         out[max(i + i0, 0):i + i1 + 1] = 0 # max(.., 0): a negative start would wrap to the end of the array
     return out
+
+def match_spikes(detected, true, tol):
+    """Match detected to true spike times, each true spike used at most once.
+    detected, true: sorted sample indices. tol: tolerance (samples).
+    Returns (hit_det, hit_true): True where a detection or a true spike was matched.
+    TP = hit_det.sum(), FP = (~hit_det).sum(), FN = (~hit_true).sum().
+    """
+    hit_det = np.zeros(len(detected), dtype=bool)
+    hit_true = np.zeros(len(true), dtype=bool)
+    j = 0
+    for i, d in enumerate(detected):
+        while j < len(true) and true[j] < d - tol: # true spikes too early for this detection, so too early for all later ones
+            j += 1
+        if j < len(true) and true[j] <= d + tol: # the next unused true spike is within tolerance
+            hit_det[i] = True
+            hit_true[j] = True
+            j += 1 # move past it: each true spike can only be matched once
+    return hit_det, hit_true
