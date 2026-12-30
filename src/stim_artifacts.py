@@ -82,3 +82,35 @@ def match_spikes(detected, true, tol):
             hit_true[j] = True
             j += 1 # move past it: each true spike can only be matched once
     return hit_det, hit_true
+
+def subtract_template(x, fs, pulse_times, start, end):
+    """Stimulus-triggered average (STA) of x around each pulse, subtracted after every pulse.
+    x: filtered trace (µV). pulse_times: pulse times (s). start, end: window relative to each pulse (s), start negative.
+    Returns (cleaned copy of x, template). The template is the artifact estimate: what repeats after every pulse.
+    """
+    i0, i1 = int(round(start * fs)), int(round(end * fs))
+    idx = np.round(np.asarray(pulse_times) * fs).astype(int)
+    idx = idx[(idx + i0 >= 0) & (idx + i1 < len(x))] # only pulses whose whole window fits inside the trace
+    windows = np.array([x[i + i0:i + i1 + 1] for i in idx]) # one row per pulse, aligned on the pulse
+    template = windows.mean(axis=0) # spikes and noise land at different times after each pulse and average out, the artifact does not
+    out = x.copy() # leave the input trace untouched
+    for i in idx:
+        out[i + i0:i + i1 + 1] -= template
+    return out, template
+
+def subtract_template(x, fs, pulse_times, start, end, scale=False):
+    """Stimulus-triggered average (STA) of x around each pulse, subtracted after every pulse.
+    x: filtered trace (µV). pulse_times: pulse times (s). start, end: window relative to each pulse (s), start negative.
+    scale: if True, fit the template's size to each pulse (least squares), for artifacts whose size drifts.
+    Returns (cleaned copy of x, template). The template is the artifact estimate: what repeats after every pulse.
+    """
+    i0, i1 = int(round(start * fs)), int(round(end * fs))
+    idx = np.round(np.asarray(pulse_times) * fs).astype(int)
+    idx = idx[(idx + i0 >= 0) & (idx + i1 < len(x))] # only pulses whose whole window fits inside the trace
+    windows = np.array([x[i + i0:i + i1 + 1] for i in idx]) # one row per pulse, aligned on the pulse
+    template = windows.mean(axis=0) # spikes and noise land at different times after each pulse and average out, the artifact does not
+    out = x.copy() # leave the input trace untouched
+    for i, w in zip(idx, windows):
+        alpha = w @ template / (template @ template) if scale else 1.0 # least-squares size: the artifact dwarfs spikes and noise, so they barely move it
+        out[i + i0:i + i1 + 1] -= alpha * template
+    return out, template
