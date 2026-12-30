@@ -99,3 +99,10 @@ def subtract_template(x, fs, pulse_times, start, end, scale=False):
         alpha = w @ template / (template @ template) if scale else 1.0 # least-squares size: the artifact dwarfs spikes and noise, so they barely move it
         out[i + i0:i + i1 + 1] -= alpha * template
     return out, template
+
+def score_detections(det, true, is_ev, tol):
+    """Precision, background recall, evoked recall (%) and false positives of detections against labelled true spikes.
+    det, true: sorted sample indices. is_ev: True where a true spike is evoked. tol: matching tolerance (samples).
+    """
+    hit_det, hit_true = match_spikes(det, true, tol)
+    return hit_det.mean() * 100, hit_true[~is_ev].mean() * 100, hit_true[is_ev].mean() * 100, int((~hit_det).sum())
