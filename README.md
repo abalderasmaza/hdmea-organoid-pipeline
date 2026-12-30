@@ -5,6 +5,8 @@ From raw MaxWell HD-MEA recordings to network analysis and recording during stim
 
 ## Results
 
+### Organoid development
+
 Organoid L1 (Sharf et al., 2022) recorded on a MaxOne HD-MEA (1,020 electrodes, 20 kHz, 3 min) at 5, 6, 7 and 8 months, spike sorted with SpyKING CIRCUS 2 on a laptop CPU.
 
 - **Network bursts emerge with maturation.** At 5 months activity is irregular with no clear network events. From 6 months on, synchronised bursts appear every few seconds and become more frequent (≈8 → 14 per min from 6 to 8 months).
@@ -31,7 +33,7 @@ Closed-loop stimulation and stimulation-response experiments need the neural res
 
 **First approximation: artifact added after filtering.**
 
-- **Every electrode gains one fake spike per pulse**, even 49 µm from the source. On quiet electrodes almost all detections are artifacts.
+- **Every electrode gains one fake spike per pulse**, even 49 µm from the stimulating electrode. On quiet electrodes almost all detections are artifacts.
 - **Real spikes are lost only inside the blind window:** 35 of 291 on channel 881 (12%), against 11% expected by chance.
 - **Fake spikes are time-locked to the pulse**, so in a PSTH (peri-stimulus time histogram) they look like a precise evoked response.
 
@@ -44,7 +46,8 @@ Closed-loop stimulation and stimulation-response experiments need the neural res
 - **Blanking in the realistic order removes every fake spike, at a price.** Filtering spreads the artifact to 14.45 ms (offline, forward + backward), so blanking loses 16.8% of real spikes on channel 881, exactly the share of time blanked.
 - **Blanking deletes the response it is meant to reveal.** With evoked spikes planted 2–8 ms after half the pulses as ground truth, blanking reaches 100% precision but recovers only 10% of evoked spikes (83% of background spikes). Without removal, precision drops to 12%: most detections are fake.
 - **Template subtraction keeps the response.** Averaging the 596 pulse-aligned windows estimates the artifact to within 1.2 µV of the true one. Subtracting it gives 100% precision and recovers 99% of evoked spikes, against 10% for blanking. When the artifact size varies by up to ±10% per pulse, one template leaves residuals that create 1,212 fake spikes (31% precision). Fitting the template's size to each pulse brings it back to 100% precision and 99% evoked recall, with no data blanked.
-- **On every electrode, template subtraction matches the no-artifact ceiling.** Here the artifact shrinks with distance from the stimulating electrode (toy length constant 50 µm), so channel 881, 17.5 µm away, sees 1,409 µV instead of the 2,000 µV used above, and blanking keeps 14% of its evoked spikes instead of 10%. Blanking keeps 9–41% of evoked spikes depending on the electrode: near the source the artifact is bigger, the blanked span longer (up to 14.6 ms) and more of the 2–8 ms responses fall inside it. Template subtraction scaled per pulse reaches 99–100% precision and stays within 1.4 points of the ceiling on all 21 electrodes. The lowest evoked recalls (76–83%) come from electrodes whose average spike is barely deeper than the threshold, and are the same without any artifact.
+- **On every electrode, template subtraction matches the no-artifact ceiling.** Here the artifact shrinks with distance from the stimulating electrode (toy length constant 50 µm), so channel 881, 17.5 µm away, sees 1,409 µV instead of the 2,000 µV used above, and blanking keeps 14% of its evoked spikes instead of 10%. 
+- **Blanking depends on the electrode, subtraction does not.** Blanking keeps 9–41% of evoked spikes depending on the electrode: near the source the artifact is bigger, the blanked span longer (up to 14.6 ms) and more of the 2–8 ms responses fall inside it. Template subtraction scaled per pulse reaches 99–100% precision and stays within 1.4 points of the ceiling on all 21 electrodes. The lowest evoked recalls (76–83%) come from electrodes whose average spike is barely deeper than the threshold, and are the same without any artifact.
 
 <img src="figures/stim_artifacts_fig2.png" width="760"><br><sub>Precision and recall of each method on 21 electrodes. Dots: electrodes, line: median, diamond: channel 881. No artifact: the best any removal could reach</sub>
 
